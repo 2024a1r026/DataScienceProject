@@ -1,0 +1,55 @@
+
+import yfinance as yf
+import pandas as pd
+import requests
+from bs4 import BeautifulSoup
+
+tesla_data = yf.download("TSLA", period="max")
+tesla_data.reset_index(inplace=True)
+print("Tesla Stock Data - First 5 Rows:\n")
+display(tesla_data.head())
+
+url_tsla = "https://www.macrotrends.net/stocks/charts/TSLA/tesla/revenue"
+html_tsla = requests.get(url_tsla).text
+soup_tsla = BeautifulSoup(html_tsla, "html.parser")
+
+tables_tsla = soup_tsla.find_all("table")
+tesla_revenue = pd.read_html(str(tables_tsla[0]))[0]
+
+tesla_revenue.columns = ["Date", "Revenue"]
+tesla_revenue["Revenue"] = tesla_revenue["Revenue"].str.replace("$", "").str.replace(",", "")
+
+print("\nTesla Revenue Data - Last 5 Rows:\n")
+display(tesla_revenue.tail())
+
+gme_data = yf.download("GME", period="max")
+gme_data.reset_index(inplace=True)
+
+print("\nGameStop Stock Data - First 5 Rows:\n")
+display(gme_data.head())
+
+url_gme = "https://www.macrotrends.net/stocks/charts/GME/gamestop/revenue"
+html_gme = requests.get(url_gme).text
+soup_gme = BeautifulSoup(html_gme, "html.parser")
+
+tables_gme = soup_gme.find_all("table")
+gme_revenue = pd.read_html(str(tables_gme[0]))[0]
+
+gme_revenue.columns = ["Date", "Revenue"]
+gme_revenue["Revenue"] = gme_revenue["Revenue"].str.replace("$", "").str.replace(",", "")
+
+print("\nGameStop Revenue Data - Last 5 Rows:\n")
+display(gme_revenue.tail())
+def make_graph(stock_data, revenue_data, title):
+    import matplotlib.pyplot as plt
+    import seaborn as sns
+
+    plt.figure(figsize=(12, 6))
+    sns.lineplot(x=stock_data["Date"], y=stock_data["Close"])
+    plt.title(title)
+    plt.xlabel("Date")
+    plt.ylabel("Stock Price")
+    plt.show())
+make_graph(tesla_data, tesla_revenue, "Tesla Stock Price and Revenue")
+make_graph(gme_data, gme_revenue, "GameStop Stock Price and Revenue")
+
